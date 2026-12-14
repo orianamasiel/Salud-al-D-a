@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salud al Día — Consultas, Vacunación y Prevención</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Encabezado y Navegación Enfocada (30% Verde Salud) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🩺</span>
+        <div>
+          <h1 class="brand-title">Salud al Día</h1>
+          <p class="brand-subtitle">Atención médica rápida, prevención y cuidado familiar</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Perfiles de atención médica">
+        <button type="button" class="nav-tab active" data-view="adultos" aria-pressed="true">
+          ⏱️ Adultos con Poco Tiempo
+        </button>
+        <button type="button" class="nav-tab" data-view="padres" aria-pressed="false">
+          👨‍👩‍👧‍👦 Padres de Familia
+        </button>
+        <button type="button" class="nav-tab" data-view="mayores" aria-pressed="false">
+          👴 Adultos Mayores
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Visibilidad del Estado del Sistema (Notificaciones Toast) -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <main id="main-content" class="container main-layout">
+
+    <!-- =========================================================
+         INTERFAZ 1: ADULTOS CON POCO TIEMPO
+    ========================================================== -->
+    <section id="view-adultos" class="view-section active" aria-labelledby="title-adultos">
+      <div class="view-header">
+        <div>
+          <span class="segment-badge">Atención Express y Comparativa</span>
+          <h2 id="title-adultos">Consultas Médicas Rápidas</h2>
+          <p class="view-desc">Filtra por especialidad, ubicación y horario; compara tiempos de espera y costos para agendar en segundos.</p>
+        </div>
+        <button type="button" id="btn-reset-adultos" class="btn btn-outline">Restablecer filtros</button>
+      </div>
+
+      <!-- Clasificación Múltiple -->
+      <form id="form-filtros-adultos" class="filter-panel" aria-label="Filtros de centros médicos">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="ad-especialidad">Especialidad médica</label>
+            <select id="ad-especialidad">
+              <option value="todos">Todas las especialidades</option>
+              <option value="Medicina General">Medicina General</option>
+              <option value="Cardiología">Cardiología</option>
+              <option value="Dermatología">Dermatología</option>
+              <option value="Odontología">Odontología</option>
+              <option value="Oftalmología">Oftalmología</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ad-ubicacion">Distrito / Ubicación</label>
+            <select id="ad-ubicacion">
+              <option value="todos">Todos los distritos</option>
+              <option value="Miraflores">Miraflores</option>
+              <option value="San Isidro">San Isidro</option>
+              <option value="Surco">Santiago de Surco</option>
+              <option value="San Borja">San Borja</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ad-horario">Disponibilidad horaria</label>
+            <select id="ad-horario">
+              <option value="todos">Cualquier turno</option>
+              <option value="Mañana">Mañana (07:00 - 12:00)</option>
+              <option value="Tarde">Tarde (12:00 - 18:00)</option>
+              <option value="Noche">Noche / Post-oficina (18:00 - 21:00)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ad-presupuesto">Tarifa máxima: <strong id="ad-presupuesto-val">S/ 250</strong></label>
+            <input type="range" id="ad-presupuesto" min="50" max="250" step="10" value="250" />
+          </div>
+        </div>
+      </form>
+
+      <!-- Simulación IA: Recomendador por Disponibilidad y Presupuesto -->
+      <aside class="ai-box" aria-labelledby="ai-ad-title">
+        <div class="ai-header">
+          <div>
+            <span class="ai-tag">🤖 Simulación IA • Asistente de Agenda Express</span>
+            <h3 id="ai-ad-title">Recomendador según Disponibilidad y Presupuesto</h3>
+          </div>
+        </div>
+        <div class="ai-controls">
+          <div class="form-group">
+            <label for="ai-ad-spec">Especialidad requerida</label>
+            <select id="ai-ad-spec">
+              <option value="Medicina General">Medicina General</option>
+              <option value="Cardiología">Cardiología</option>
+              <option value="Dermatología">Dermatología</option>
+              <option value="Odontología">Odontología</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ai-ad-budget">Presupuesto máximo (S/)</label>
+            <input type="number" id="ai-ad-budget" min="40" max="500" value="120" />
+          </div>
+          <div class="form-group">
+            <label for="ai-ad-urgency">Prioridad</label>
+            <select id="ai-ad-urgency">
+              <option value="rapidez">Menor tiempo de espera</option>
+              <option value="ahorro">Menor costo de consulta</option>
+            </select>
+          </div>
+          <button type="button" id="btn-ai-adultos" class="btn btn-accent">Sugerir centro ideal</button>
+        </div>
+        <div id="ai-ad-output" class="ai-output" aria-live="polite"></div>
+      </aside>
+
+      <!-- Resultados de Centros Médicos -->
+      <div class="section-subheader">
+        <h3>Centros Médicos Disponibles (<span id="ad-count">0</span>)</h3>
+      </div>
+      <div id="ad-centers-grid" class="cards-grid"></div>
+
+      <!-- Comparador y Seguimiento de Citas -->
+      <div class="dual-panels">
+        <section class="sub-panel" aria-labelledby="ad-comp-title">
+          <div class="sub-panel-header">
+            <h3 id="ad-comp-title">⚖️ Comparador de Costo y Espera (<span id="ad-comp-count">0</span>/3)</h3>
+            <button type="button" id="btn-clear-ad-comp" class="btn btn-sm btn-outline">Limpiar</button>
+          </div>
+          <div id="ad-compare-container" class="table-responsive">
+            <p class="empty-msg">Haz clic en "Comparar" en hasta 3 centros para evaluar tarifa, tiempo de espera y horarios.</p>
+          </div>
+        </section>
+
+        <section class="sub-panel" aria-labelledby="ad-citas-title">
+          <div class="sub-panel-header">
+            <h3 id="ad-citas-title">📋 Mis Citas Reservadas y Seguimiento (<span id="ad-citas-count">0</span>)</h3>
+          </div>
+          <ul id="ad-citas-list" class="item-list">
+            <li class="empty-msg">No tienes citas agendadas todavía.</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         INTERFAZ 2: PADRES DE FAMILIA
+    ========================================================== -->
+    <section id="view-padres" class="view-section" aria-labelledby="title-padres" hidden>
+      <div class="view-header">
+        <div>
+          <span class="segment-badge">Protección y Vacunación Infantil</span>
+          <h2 id="title-padres">Campañas de Vacunación y Control Infantil</h2>
+          <p class="view-desc">Verifica cupos en tiempo real, revisa requisitos antes de salir de casa y comparte campañas con otros padres.</p>
+        </div>
+        <button type="button" id="btn-reset-padres" class="btn btn-outline">Restablecer filtros</button>
+      </div>
+
+      <!-- Filtros de Campañas -->
+      <form id="form-filtros-padres" class="filter-panel" aria-label="Filtros de campañas de vacunación">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="pad-edad">Rango de edad del menor</label>
+            <select id="pad-edad">
+              <option value="todos">Todas las edades (0 - 17 años)</option>
+              <option value="0-1">Lactantes (0 - 1 año)</option>
+              <option value="2-5">Preescolar (2 - 5 años)</option>
+              <option value="6-11">Escolar (6 - 11 años)</option>
+              <option value="12-17">Adolescentes (12 - 17 años)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pad-ubicacion">Distrito / Sede</label>
+            <select id="pad-ubicacion">
+              <option value="todos">Todas las sedes</option>
+              <option value="Jesús María">Jesús María</option>
+              <option value="Surco">Santiago de Surco</option>
+              <option value="San Miguel">San Miguel</option>
+              <option value="Los Olivos">Los Olivos</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pad-fecha">Fecha de jornada</label>
+            <select id="pad-fecha">
+              <option value="todos">Todas las fechas</option>
+              <option value="Este fin de semana">Este fin de semana</option>
+              <option value="Próxima semana">Próxima semana</option>
+              <option value="Todo el mes">Todo el mes vigente</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pad-solo-cupos">Disponibilidad</label>
+            <select id="pad-solo-cupos">
+              <option value="todos">Mostrar todas las campañas</option>
+              <option value="disponible">Solo con cupos disponibles</option>
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <!-- Simulación IA: Recomendador de Vacunas según Edad -->
+      <aside class="ai-box" aria-labelledby="ai-pad-title">
+        <div class="ai-header">
+          <div>
+            <span class="ai-tag">🤖 Simulación IA • Esquema Pediátrico</span>
+            <h3 id="ai-pad-title">Asistente de Vacunación según la Edad de tu Hijo/a</h3>
+          </div>
+        </div>
+        <div class="ai-controls">
+          <div class="form-group">
+            <label for="ai-pad-age">Edad exacta del niño/a</label>
+            <select id="ai-pad-age">
+              <option value="0-1">Menor de 1 año (2 a 12 meses)</option>
+              <option value="2-5">Entre 2 y 5 años</option>
+              <option value="6-11">Entre 6 y 11 años</option>
+              <option value="12-17">Entre 12 y 17 años</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ai-pad-name">Nombre del menor (opcional)</label>
+            <input type="text" id="ai-pad-name" placeholder="Ej. Mateo, Sofía..." />
+          </div>
+          <button type="button" id="btn-ai-padres" class="btn btn-accent">Consultar esquema IA</button>
+        </div>
+        <div id="ai-pad-output" class="ai-output" aria-live="polite"></div>
+      </aside>
+
+      <!-- Tarjetas de Campañas -->
+      <div class="section-subheader">
+        <h3>Campañas Vigentes (<span id="pad-count">0</span>)</h3>
+      </div>
+      <div id="pad-campaigns-grid" class="cards-grid"></div>
+
+      <!-- Panel de Cupos Reservados -->
+      <section class="sub-panel single-bottom-panel" aria-labelledby="pad-reservas-title">
+        <div class="sub-panel-header">
+          <h3 id="pad-reservas-title">🎟️ Cupos de Vacunación Reservados (<span id="pad-res-count">0</span>)</h3>
+        </div>
+        <ul id="pad-reservas-list" class="item-list">
+          <li class="empty-msg">Aún no has reservado cupos en campañas de vacunación.</li>
+        </ul>
+      </section>
+    </section>
+
+    <!-- =========================================================
+         INTERFAZ 3: ADULTOS MAYORES
+    ========================================================== -->
+    <section id="view-mayores" class="view-section senior-mode" aria-labelledby="title-mayores" hidden>
+      <div class="view-header">
+        <div>
+          <span class="segment-badge">Atención Amigable y Accesible</span>
+          <h2 id="title-mayores">Cuidado Integral para el Adulto Mayor</h2>
+          <p class="view-desc">Reserva tu cita paso a paso, utiliza nuestro asistente por voz o consulta términos médicos en lenguaje claro.</p>
+        </div>
+        <div class="accessibility-controls">
+          <button type="button" id="btn-font-toggle" class="btn btn-outline" aria-pressed="false">
+            🔍 Aumentar tamaño de letra
+          </button>
+        </div>
+      </div>
+
+      <!-- Asistente Virtual por Voz Interactivo -->
+      <aside class="ai-box voice-box" aria-labelledby="voice-title">
+        <div class="ai-header">
+          <div>
+            <span class="ai-tag">🎙️ Asistente Virtual por Voz • Control Total</span>
+            <h3 id="voice-title">¿Prefieres hablar en lugar de escribir?</h3>
+            <p class="voice-hint">Pulsa el botón del micrófono o elige un comando rápido para guiarte o prellenar tu cita.</p>
+          </div>
+        </div>
+
+        <div class="voice-controls">
+          <button type="button" id="btn-voice-listen" class="btn btn-accent btn-lg">
+            🎙️ Activar Micrófono
+          </button>
+          <div class="voice-quick-cmds" role="group" aria-label="Comandos de voz simulados">
+            <button type="button" class="btn btn-sm btn-outline voice-sim-cmd" data-cmd="reservar cardiologia">
+              🗣️ "Quiero cita en Cardiología"
+            </button>
+            <button type="button" class="btn btn-sm btn-outline voice-sim-cmd" data-cmd="chequeo preventivo">
+              🗣️ "Ver chequeos preventivos"
+            </button>
+            <button type="button" class="btn btn-sm btn-outline voice-sim-cmd" data-cmd="explicar hipertension">
+              🗣️ "¿Qué es hipertensión?"
+            </button>
+          </div>
+        </div>
+
+        <div id="voice-status" class="voice-status" aria-live="polite">
+          Asistente listo. Esperando tu instrucción...
+        </div>
+        <div id="ai-may-output" class="ai-output" aria-live="polite"></div>
+      </aside>
+
+      <!-- Formulario Guiado Paso a Paso (Wizard) -->
+      <section class="sub-panel wizard-panel" aria-labelledby="wizard-title">
+        <div class="sub-panel-header">
+          <h3 id="wizard-title">📅 Reserva Guiada de Cita Médica (3 Pasos Sencillos)</h3>
+          <span id="wizard-step-indicator" class="step-badge">Paso 1 de 3</span>
+        </div>
+
+        <!-- Barra de Progreso Visual -->
+        <div class="wizard-progress" aria-hidden="true">
+          <div id="wizard-progress-fill" class="wizard-progress-fill" style="width: 33.3%;"></div>
+        </div>
+
+        <form id="form-wizard-mayores" novalidate>
+          <!-- Paso 1 -->
+          <div class="wizard-step active" data-step="1">
+            <h4>Paso 1: ¿Qué atención médica necesitas hoy?</h4>
+            <div class="wizard-options-grid">
+              <label class="radio-card">
+                <input type="radio" name="may-servicio" value="Medicina Geriátrica" checked />
+                <span>🩺 Medicina Geriátrica</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="may-servicio" value="Cardiología" />
+                <span>❤️ Cardiología</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="may-servicio" value="Control de Presión y Glucosa" />
+                <span>🩸 Control de Presión y Glucosa</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="may-servicio" value="Terapia Física y Rehabilitación" />
+                <span>🦴 Terapia Física</span>
+              </label>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-wiz-next-1">Siguiente paso ➡️</button>
+            </div>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="wizard-step" data-step="2" hidden>
+            <h4>Paso 2: Elige el día y turno más cómodo para ti</h4>
+            <div class="filter-grid">
+              <div class="form-group">
+                <label for="may-fecha">Fecha preferida</label>
+                <input type="date" id="may-fecha" required />
+              </div>
+              <div class="form-group">
+                <label for="may-turno">Horario preferido</label>
+                <select id="may-turno">
+                  <option value="Mañana (09:00 AM)">Mañana (09:00 AM - Sin congestión)</option>
+                  <option value="Media mañana (11:00 AM)">Media mañana (11:00 AM)</option>
+                  <option value="Tarde (04:00 PM)">Tarde (04:00 PM)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="may-modalidad">Modalidad</label>
+                <select id="may-modalidad">
+                  <option value="Presencial con acceso preferencial">Presencial (Acceso sin escaleras)</option>
+                  <option value="Visita médica a domicilio">Visita médica a domicilio</option>
+                </select>
+              </div>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline btn-lg" id="btn-wiz-prev-2">⬅️ Anterior</button>
+              <button type="button" class="btn btn-primary btn-lg" id="btn-wiz-next-2">Siguiente paso ➡️</button>
+            </div>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="wizard-step" data-step="3" hidden>
+            <h4>Paso 3: Confirma tus datos de contacto</h4>
+            <div class="filter-grid">
+              <div class="form-group">
+                <label for="may-nombre">Tu nombre completo</label>
+                <input type="text" id="may-nombre" placeholder="Ej. Rosa María Mendoza" required />
+              </div>
+              <div class="form-group">
+                <label for="may-telefono">Teléfono o celular de contacto</label>
+                <input type="tel" id="may-telefono" placeholder="Ej. 987 654 321" required />
+              </div>
+            </div>
+            <div id="wizard-summary-box" class="summary-confirm-box"></div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-outline btn-lg" id="btn-wiz-prev-3">⬅️ Anterior</button>
+              <button type="submit" class="btn btn-accent btn-lg">✅ Confirmar mi Cita</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Citas Confirmadas del Adulto Mayor -->
+        <div class="senior-appointments">
+          <h4>📋 Tus Citas Confirmadas (<span id="may-citas-count">0</span>)</h4>
+          <ul id="may-citas-list" class="item-list">
+            <li class="empty-msg">Aún no has registrado una cita.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Chequeos Preventivos y Glosario Médico -->
+      <div class="dual-panels">
+        <!-- Chequeos Preventivos -->
+        <section class="sub-panel" id="panel-chequeos" aria-labelledby="chequeos-title">
+          <div class="sub-panel-header">
+            <h3 id="chequeos-title">🛡️ Chequeos Preventivos Recomendados</h3>
+          </div>
+          <div id="may-chequeos-list" class="stack-list"></div>
+        </section>
+
+        <!-- Glosario Médico en Lenguaje Claro -->
+        <section class="sub-panel" id="panel-glosario" aria-labelledby="glosario-title">
+          <div class="sub-panel-header">
+            <h3 id="glosario-title">📖 Glosario Médico en Palabras Sencillas</h3>
+          </div>
+          <div class="form-group">
+            <label for="glosario-search">Buscar término médico</label>
+            <input type="search" id="glosario-search" placeholder="Ej. Hipertensión, Glucosa, Colesterol..." />
+          </div>
+          <div id="may-glosario-list" class="stack-list"></div>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Salud al Día</strong> — Plataforma accesible diseñada bajo principios de Interacción Humano-Computador (HCI) y UX Design.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
